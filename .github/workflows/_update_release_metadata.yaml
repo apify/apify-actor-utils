@@ -29,7 +29,9 @@ on:
                 value: ${{ jobs.update_changelog.outputs.changelog_commitish }}
 
 permissions:
-    contents: write
+    contents: read
+    # For the Open Source Release Bot tokens. The callers have to grant it too.
+    id-token: write
 
 jobs:
     release_metadata:
@@ -42,6 +44,17 @@ jobs:
             changelog: ${{ steps.release_metadata.outputs.changelog }}
             release_notes: ${{ steps.release_metadata.outputs.release_notes }}
         steps:
+            # git-cliff reads the pull requests and the issues they close.
+            - name: Get Open Source Release Bot token
+              id: app-token
+              uses: apify/actions/get-github-app-token@fdcde7e606040a4668377b94402d43f37acd5b19 # v1.15.0
+              with:
+                  app: apify-open-source-release-bot
+                  permissions: |
+                      contents: read
+                      pull_requests: read
+                      issues: read
+
             - uses: apify/actions/git-cliff-release@v1.1.2
               name: Prepare release metadata
               id: release_metadata
@@ -49,7 +62,7 @@ jobs:
                   release_type: ${{ inputs.release_type }}
                   custom_version: ${{ inputs.custom_version }}
                   existing_changelog_path: CHANGELOG.md
-                  token: ${{ secrets.APIFY_SERVICE_ACCOUNT_GITHUB_TOKEN }}
+                  token: ${{ steps.app-token.outputs.token }}
 
     update_changelog:
         needs: [release_metadata]
@@ -59,10 +72,19 @@ jobs:
         outputs:
             changelog_commitish: ${{ steps.commit.outputs.commit_long_sha }}
         steps:
+            # Pushes the release commit to the protected master.
+            - name: Get Open Source Release Bot token
+              id: app-token
+              uses: apify/actions/get-github-app-token@fdcde7e606040a4668377b94402d43f37acd5b19 # v1.15.0
+              with:
+                  app: apify-open-source-release-bot
+                  permissions: |
+                      contents: write
+
             - name: Checkout repository
               uses: actions/checkout@v6
               with:
-                  token: ${{ secrets.APIFY_SERVICE_ACCOUNT_GITHUB_TOKEN }}
+                  token: ${{ steps.app-token.outputs.token }}
 
             - name: Use Node.js
               uses: actions/setup-node@v6
@@ -84,4 +106,4 @@ jobs:
               uses: apify/actions/signed-commit@v1.0.0
               with:
                   message: 'chore(release): Update changelog and package version [skip ci]'
-                  github-token: ${{ secrets.APIFY_SERVICE_ACCOUNT_GITHUB_TOKEN }}
+                  github-token: ${{ steps.app-token.outputs.token }}

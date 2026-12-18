@@ -41,9 +41,9 @@ jobs:
         name: Update release metadata
         needs: [code_checks, tests]
         permissions:
-            contents: write
+            contents: read
+            id-token: write
         uses: ./.github/workflows/_update_release_metadata.yaml
-        secrets: inherit
         with:
             release_type: ${{ inputs.release_type }}
             custom_version: ${{ inputs.custom_version }}
