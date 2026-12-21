@@ -1,3 +1,4 @@
+import { activeStorageTransaction, withStorageTransaction } from '@crawlee/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { safePushData } from '../../src/gteam-internal/index.js';
@@ -121,6 +122,28 @@ describe('safePushData', () => {
         it('returns void for an aliased push', async () => {
             const result = await safePushData([{ id: 1 }], { alias: 'ds' });
             expect(result).toBeUndefined();
+        });
+    });
+
+    describe('inside a storage transaction (crawlee v4 request handler)', () => {
+        it.each([
+            ['default dataset', undefined],
+            ['default dataset with eventName', { eventName: 'place-scraped' }],
+            ['aliased dataset', { alias: 'ds' }],
+        ] as const)('pushes outside the transaction: %s', async (_, options) => {
+            const transactionsSeen: unknown[] = [];
+            const recordTransaction = async () => {
+                transactionsSeen.push(activeStorageTransaction());
+            };
+            vi.mocked(Actor.pushData).mockImplementation(recordTransaction as never);
+            mockDataset.pushData.mockImplementation(recordTransaction);
+
+            await withStorageTransaction(async () => {
+                expect(activeStorageTransaction()).toBeDefined();
+                await safePushData([{ id: 1 }], options as never);
+            });
+
+            expect(transactionsSeen).toEqual([undefined]);
         });
     });
 

@@ -1,3 +1,4 @@
+import { withDirectStorageAccess } from '@crawlee/core';
 import type { ChargeResult } from 'apify';
 import { Actor, log } from 'apify';
 
@@ -23,7 +24,10 @@ async function wrapPushData<T extends object, R>(
     pushFn: (items: T[]) => Promise<R>,
 ): Promise<R | undefined> {
     const msg = 'Dataset validation failed';
-    const { droppedItems, pushResult } = await pushDataWithSchemaRepair(pushFn, data);
+    // Crawlee v4 defers pushes in a request handler to the storage transaction commit, where schema
+    // errors can't be repaired, and rejects charged pushes there. Push right away, as in v3.
+    const directPushFn = async (items: T[]) => withDirectStorageAccess(async () => pushFn(items));
+    const { droppedItems, pushResult } = await pushDataWithSchemaRepair(directPushFn, data);
     for (const { item, errors } of droppedItems) {
         log.error(msg, { msg, validationErrors: errors, item: JSON.stringify(item) });
     }
