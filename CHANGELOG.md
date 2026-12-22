@@ -8,6 +8,7 @@ All notable changes to this project will be documented in this file.
 ### 🚀 Features
 
 - **branded-types:** Add branded types definition ([#21](https://github.com/apify/apify-actor-utils/pull/21)) ([eea6c89](https://github.com/apify/apify-actor-utils/commit/eea6c89fd797eb633edd3fd8e9cb1e8e2a389957)) by [@JuanGalilea](https://github.com/JuanGalilea)
+- Require apify v4 and apify-client v3 ([#24](https://github.com/apify/apify-actor-utils/pull/24)) ([1f07b7c](https://github.com/apify/apify-actor-utils/commit/1f07b7cca70b69b1a823b8eac62c84ee922664b7)) by [@JMatej](https://github.com/JMatej), closes [#25](https://github.com/apify/apify-actor-utils/issues/25)
 
 
 <!-- git-cliff-unreleased-end -->
