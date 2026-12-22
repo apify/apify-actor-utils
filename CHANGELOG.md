@@ -2,8 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-<!-- git-cliff-unreleased-start -->
-## 0.1.10 - **not yet released**
+## [0.2.0](https://github.com/apify/apify-actor-utils/releases/tag/v0.2.0) (2026-12-22)
 
 ### 🚀 Features
 
@@ -11,7 +10,6 @@ All notable changes to this project will be documented in this file.
 - Require apify v4 and apify-client v3 ([#24](https://github.com/apify/apify-actor-utils/pull/24)) ([1f07b7c](https://github.com/apify/apify-actor-utils/commit/1f07b7cca70b69b1a823b8eac62c84ee922664b7)) by [@JMatej](https://github.com/JMatej), closes [#25](https://github.com/apify/apify-actor-utils/issues/25)
 
 
-<!-- git-cliff-unreleased-end -->
 ## [0.1.9](https://github.com/apify/apify-actor-utils/releases/tag/v0.1.9) (2026-09-22)
 
 ### 🚀 Features
