@@ -47,7 +47,7 @@ jobs:
             # git-cliff reads the pull requests and the issues they close.
             - name: Get Open Source Release Bot token
               id: app-token
-              uses: apify/actions/get-github-app-token@fdcde7e606040a4668377b94402d43f37acd5b19 # v1.15.0
+              uses: apify/actions/get-github-app-token@v1.15.0
               with:
                   app: apify-open-source-release-bot
                   permissions: |
@@ -75,19 +75,20 @@ jobs:
             # Pushes the release commit to the protected master.
             - name: Get Open Source Release Bot token
               id: app-token
-              uses: apify/actions/get-github-app-token@fdcde7e606040a4668377b94402d43f37acd5b19 # v1.15.0
+              uses: apify/actions/get-github-app-token@v1.15.0
               with:
                   app: apify-open-source-release-bot
                   permissions: |
                       contents: write
 
             - name: Checkout repository
-              uses: actions/checkout@v6
+              uses: actions/checkout@v6.1.0
               with:
                   token: ${{ steps.app-token.outputs.token }}
+                  persist-credentials: false
 
             - name: Use Node.js
-              uses: actions/setup-node@v6
+              uses: actions/setup-node@v6.5.0
               with:
                   node-version: 24
 
